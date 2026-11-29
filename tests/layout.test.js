@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { squarify, layoutCity, fileWeight } from '../src/layout.js';
+import { squarify, layoutCity, fileWeight, districtPadding } from '../src/layout.js';
 import { buildTree } from '../src/tree.js';
 
 const EPS = 1e-6;
@@ -41,6 +41,23 @@ test('a single weight fills the whole rectangle', () => {
 test('zero total weight returns empty tiles instead of NaN', () => {
   const tiles = squarify([0, 0], rect);
   assert.ok(tiles.every((t) => t.w === 0 && t.h === 0));
+});
+
+test('districtPadding is 5% of the short side, capped at 2.2', () => {
+  assert.equal(districtPadding(20, 40), 1);
+  assert.equal(districtPadding(500, 300), 2.2);
+});
+
+test('buildings never sit on a district street (the traffic lane)', () => {
+  const files = Array.from({ length: 80 }, (_, i) => [`dir${i % 4}/f${i}.js`, 1000 + i * 90]);
+  const { districts, buildings } = layoutCity(buildTree(files).root, 800);
+  for (const d of districts) {
+    const pad = districtPadding(d.w, d.d);
+    for (const b of buildings.filter((x) => x.node.path.startsWith(`${d.node.path}/`))) {
+      assert.ok(Math.abs(b.x - d.x) + b.w / 2 <= d.w / 2 - pad + EPS, b.node.path);
+      assert.ok(Math.abs(b.z - d.z) + b.d / 2 <= d.d / 2 - pad + EPS, b.node.path);
+    }
+  }
 });
 
 test('fileWeight grows with size but sub-linearly', () => {
