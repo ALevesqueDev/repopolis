@@ -19,7 +19,14 @@ const TYPES = {
 };
 
 const server = createServer(async (req, res) => {
-  const path = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+  let path;
+  try {
+    path = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+  } catch (error) {
+    // A malformed URL such as "/%E0%A4%A" must not crash the server.
+    res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' }).end(`Bad request: ${error.message}`);
+    return;
+  }
   const file = normalize(join(ROOT, path.endsWith('/') ? `${path}index.html` : path));
   // Refuse anything that escapes the project folder (e.g. /../../secret).
   if (file !== ROOT && !file.startsWith(ROOT + sep)) {
@@ -40,4 +47,5 @@ server.on('error', (error) => {
   process.exit(1);
 });
 
-server.listen(PORT, () => console.log(`Repopolis running at http://localhost:${PORT}`));
+// 127.0.0.1 only: other machines on the network cannot read the project folder.
+server.listen(PORT, '127.0.0.1', () => console.log(`Repopolis running at http://localhost:${PORT}`));

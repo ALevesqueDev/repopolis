@@ -35,7 +35,9 @@ export function parseRepoInput(input) {
     .replace(/[?#].*$/, '');
   const [owner, rawRepo] = cleaned.split('/');
   const repo = (rawRepo || '').replace(/\.git$/i, '');
-  if (!owner || !repo || !NAME.test(owner) || !NAME.test(repo)) {
+  // "." and ".." are valid characters but would turn the API URL into a path traversal.
+  const dotsOnly = (name) => /^\.+$/.test(name);
+  if (!owner || !repo || !NAME.test(owner) || !NAME.test(repo) || dotsOnly(owner) || dotsOnly(repo)) {
     throw new GitHubError('Enter a repository as owner/name, for example facebook/react.');
   }
   return { owner, repo };

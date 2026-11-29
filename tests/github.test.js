@@ -23,7 +23,7 @@ test('keeps dots and dashes in names', () => {
 });
 
 test('rejects input that is not a repository', () => {
-  for (const input of ['', 'react', 'facebook/', 'face book/react', 'https://example.com']) {
+  for (const input of ['', 'react', 'facebook/', 'face book/react', 'https://example.com', 'facebook/..', '../react', 'a/.']) {
     assert.throws(() => parseRepoInput(input), GitHubError, input);
   }
 });
