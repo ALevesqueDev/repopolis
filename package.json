@@ -1,0 +1,21 @@
+{
+  "name": "repopolis",
+  "version": "1.0.0",
+  "description": "Fly through any GitHub repository as a 3D city at night.",
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/serve.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ALevesqueDev/repopolis.git"
+  },
+  "homepage": "https://alevesquedev.github.io/repopolis/",
+  "keywords": ["github", "visualization", "3d", "threejs", "code-city", "treemap", "repository"],
+  "author": "André Levesque",
+  "license": "MIT"
+}

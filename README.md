@@ -1,0 +1,204 @@
+<div align="center">
+
+# 🌃 Repopolis
+
+### Fly through any GitHub repository as a 3D city at night.
+
+Folders become districts. Files become skyscrapers. Every lit window is real code.
+
+**[▶ Open Repopolis](https://alevesquedev.github.io/repopolis/)** &nbsp;·&nbsp; [React](https://alevesquedev.github.io/repopolis/?repo=facebook/react) &nbsp;·&nbsp; [VS Code](https://alevesquedev.github.io/repopolis/?repo=microsoft/vscode) &nbsp;·&nbsp; [Linux: 67,000 buildings](https://alevesquedev.github.io/repopolis/?repo=torvalds/linux)
+
+[![CI](https://github.com/ALevesqueDev/repopolis/actions/workflows/ci.yml/badge.svg)](https://github.com/ALevesqueDev/repopolis/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-ffc46b?labelColor=05070f)](LICENSE)
+![No install](https://img.shields.io/badge/install-none-ffc46b?labelColor=05070f)
+![Runs in the browser](https://img.shields.io/badge/runs%20in-your%20browser-ffc46b?labelColor=05070f)
+
+<img src="docs/react.jpg" alt="The React repository shown as a 3D night city: yellow JavaScript towers, blue TypeScript blocks, labeled districts" width="100%">
+
+</div>
+
+---
+
+## What is this? (no coding knowledge needed)
+
+Every app you use, from Instagram to Windows, is built from thousands of text files written by programmers. Those files are stored in folders, a bit like documents on your computer. On **GitHub**, the website where most of the world's code lives, such a collection of folders and files is called a **repository**.
+
+A big repository can hold tens of thousands of files. Scrolling through a list of them tells you nothing about its shape: which parts are huge, which are tiny, which languages it is written in.
+
+**Repopolis turns that list into a city you can fly through:**
+
+| In the code | In the city |
+| --- | --- |
+| 📁 A folder | 🏙️ A neighborhood. Folders inside folders become raised terraces |
+| 📄 A file | 🏢 A building. The bigger the file, the bigger the building |
+| 🎨 The programming language | 🌈 The building's color (yellow for JavaScript, blue for TypeScript, …) |
+| 📏 A huge file | 🗼 A skyscraper you can spot from across the city |
+
+You don't need an account or any install. Open the link, type the name of a project, and watch it rise from the ground.
+
+<div align="center">
+<img src="docs/demo.gif" alt="Animation: the city builds itself, then the camera flies to a selected building" width="100%">
+<br><sub>The city builds itself from the center outwards, then the camera flies to a file.</sub>
+</div>
+
+## Try it in 10 seconds
+
+1. Open **[alevesquedev.github.io/repopolis](https://alevesquedev.github.io/repopolis/)**.
+2. Type a project name such as `facebook/react`, or paste any GitHub link, and press **Build city**.
+3. **Drag** to turn around the city, **scroll** to zoom, **right-drag** to move sideways.
+4. **Click a building** to fly to it and see which file it is. One more click opens that file on GitHub.
+
+## Features
+
+| | |
+| --- | --- |
+| 🔍 **Search** | Press `/` and type `test`, `.css` or any word: matching buildings stay lit, the rest of the city goes dark. |
+| 🎨 **Language filter** | Click a language to light up only its buildings. Combine it with search. |
+| 🗼 **Tallest buildings** | The biggest files of the project, one click away. |
+| 🔦 **Light beam** | The selected building gets a beam of light so you never lose it. |
+| 📸 **Screenshot** | Save the current view as a PNG image. |
+| 🎬 **Record clip** | Film an 8-second aerial orbit of the city as a video, ready to post. |
+| 🔗 **Share link** | The address contains the project (`?repo=owner/name`). Send it and others see the same city. |
+| 📴 **Works offline** | If GitHub is unreachable, the React city still loads from a saved snapshot. |
+
+<table>
+<tr>
+<td width="50%"><img src="docs/linux.jpg" alt="The Linux kernel as a city of 67,000 buildings"><br><sub><b>Linux kernel</b>: 67,355 files, 4,119 folders, one city.</sub></td>
+<td width="50%"><img src="docs/closeup.jpg" alt="Close-up of the Vue repository with lit windows and a selected building"><br><sub><b>Vue</b> up close: every window, every street, one selected file.</sub></td>
+</tr>
+</table>
+
+## Put your project on the map
+
+Add this badge to your own README so visitors can fly through your code. Replace `OWNER/REPO` with your repository:
+
+```markdown
+[![View as a city](https://img.shields.io/badge/view%20as-a%20city-ffc46b?labelColor=05070f)](https://alevesquedev.github.io/repopolis/?repo=OWNER/REPO)
+```
+
+It looks like this: [![View as a city](https://img.shields.io/badge/view%20as-a%20city-ffc46b?labelColor=05070f)](https://alevesquedev.github.io/repopolis/?repo=ALevesqueDev/repopolis)
+
+## Privacy and safety
+
+- **Nothing is uploaded and nothing is tracked.** There is no server, no analytics and no cookie.
+- Your browser only talks to **api.github.com** (to read the public list of files) and **fonts.googleapis.com** (for the fonts). The 3D engine, Three.js, ships inside this repository.
+- **Optional token:** GitHub allows 60 requests per hour without an account, about 30 cities. If you hit that limit, you can paste a personal access token. It stays in the current browser tab (`sessionStorage`), is sent only to `api.github.com`, and disappears when you close the tab.
+- File names and descriptions coming from GitHub are always displayed as text, never run as code.
+
+---
+
+## For developers
+
+### How it works
+
+**Two API calls per city.** `GET /repos/{owner}/{repo}` returns the default branch. `GET /git/trees/{branch}?recursive=1` then returns every file path and size in one response.
+
+**Squarified treemap.** The folder tree is laid out with the squarified treemap algorithm (Bruls, Huizing & van Wijk, 2000), which keeps tiles close to square so files become buildings, not slivers. A footprint follows the square root of the file size, so a single 20 MB asset cannot swallow the city. Height follows the cube root of the size.
+
+**One draw call for 70,000 buildings.** Every building is an instance of a single `THREE.InstancedMesh`. Position, size and color are per-instance data. On a desktop GPU the Linux kernel (67,355 buildings) renders at the display's refresh rate.
+
+**Shaders do the rest.** The building material is a `MeshStandardMaterial` patched with `onBeforeCompile`:
+
+- the **vertex shader** grows each building out of the ground, with a delay that increases with distance from the center;
+- the **fragment shader** draws a window grid on every facade and lights a random subset with a hash function. Window size follows the median building width, so a 700-file project and a 70,000-file project both look like cities;
+- rooftops glow in the language color, and an `UnrealBloomPass` adds the night-time haze.
+
+### Run it locally
+
+**Prerequisites**
+
+- A browser with WebGL 2 (any recent Chrome, Edge, Firefox or Safari)
+- [Node.js](https://nodejs.org/) **20 or newer**, only for the local server and the tests
+
+There is no build step and no npm dependency. Three.js 0.160.0 is vendored in `vendor/three/` (MIT license included). There is no `.env` file; if you ever add one, never commit it (it is already in `.gitignore`).
+
+```bash
+git clone https://github.com/ALevesqueDev/repopolis.git
+cd repopolis
+npm start
+```
+
+Expected output:
+
+```
+Repopolis running at http://localhost:5173
+```
+
+Open http://localhost:5173 and add `?repo=owner/name` to open a specific repository. The dev server only listens on `127.0.0.1`.
+
+### Tests
+
+```bash
+npm test
+```
+
+Expected output (end of the report):
+
+```
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+```
+
+The suites use Node's built-in `node:test` runner and cover the treemap geometry (areas, bounds, no overlaps), the tree builder, the GitHub client with a fake `fetch` (rate limit, 404, empty repository, network failure), input parsing (including path-traversal attempts like `owner/..`) and language colors.
+
+### Deploy
+
+Every push to `main` runs the tests and publishes the site to GitHub Pages through `.github/workflows/pages.yml`.
+
+### Project structure
+
+```
+repopolis/
+├── index.html           # HUD layout and the import map
+├── src/
+│   ├── main.js          # Loads a repository; panels, search, share, screenshot, video
+│   ├── city.js          # Three.js scene: instancing, shaders, bloom, picking, camera flights
+│   ├── layout.js        # Squarified treemap → districts and buildings
+│   ├── tree.js          # Flat paths → folder tree with totals, languages, largest files
+│   ├── github.js        # GitHub API client with readable errors
+│   ├── languages.js     # Extension → language, GitHub Linguist colors, contrast lift
+│   └── styles.css       # Night theme and glass panels
+├── vendor/three/        # Three.js 0.160.0 (only the modules used)
+├── demo/                # Saved snapshot of facebook/react for offline use
+├── docs/                # README images
+├── tests/               # node:test suites
+├── scripts/serve.js     # Zero-dependency dev server
+└── .github/workflows/   # CI and GitHub Pages deployment
+```
+
+### Limitations
+
+- **Very large repositories:** GitHub cuts the recursive tree at about 100,000 entries or 7 MB. For projects like Linux, Repopolis says so and draws what GitHub sent.
+- **Size is not complexity:** height comes from bytes, not lines of code. A big image is a tall tower.
+- **Private repositories** need a token with read access.
+- **Tiny files in huge repositories** can be too small to draw; the side panel shows how many.
+
+### Troubleshooting
+
+| Problem | Cause and fix |
+| --- | --- |
+| Blank page, console says `Failed to load module script` | The page was opened as `file://`. Run `npm start` and open http://localhost:5173 |
+| `Port 5173 is already in use` | Run `PORT=5174 npm start` (PowerShell: `$env:PORT=5174; npm start`) |
+| "GitHub's limit of 60 requests per hour is reached" | Wait for the reset time shown, or add a personal access token in the side panel |
+| "… was not found" | Check the spelling. Private repositories need a token |
+| Black screen, no city | WebGL is disabled. Turn on hardware acceleration in your browser settings |
+| **Record clip** says the browser cannot record | Safari cannot record a WebGL canvas. Use Chrome, Edge or Firefox |
+
+### Contributing
+
+Ideas and pull requests are welcome: commit history as a time-lapse, lines of code as height, GitLab support. Please run `npm test` before opening a pull request and keep the project build-free.
+
+---
+
+<div align="center">
+
+**If Repopolis made you say "wow", a ⭐ helps other people find it.**
+
+[MIT](LICENSE) © André Levesque
+
+</div>
