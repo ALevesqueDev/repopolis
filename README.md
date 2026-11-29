@@ -4,7 +4,7 @@
 
 ### Fly through any GitHub repository as a 3D city at night.
 
-Folders become districts. Files become skyscrapers. Every lit window is real code.
+Folders become districts. Files become skyscrapers. Every building is a real file.
 
 **[▶ Open Repopolis](https://alevesquedev.github.io/repopolis/)** &nbsp;·&nbsp; [React](https://alevesquedev.github.io/repopolis/?repo=facebook/react) &nbsp;·&nbsp; [VS Code](https://alevesquedev.github.io/repopolis/?repo=microsoft/vscode) &nbsp;·&nbsp; [Linux: 67,000 buildings](https://alevesquedev.github.io/repopolis/?repo=torvalds/linux)
 
@@ -32,15 +32,15 @@ A big repository can hold tens of thousands of files. Scrolling through a list o
 | 📁 A folder | 🏙️ A neighborhood. Folders inside folders become raised terraces |
 | 📄 A file | 🏢 A building. The bigger the file, the bigger the building |
 | 🎨 The programming language | 🌈 The building's color (yellow for JavaScript, blue for TypeScript, …) |
-| 📏 A huge file | 🗼 A skyscraper you can spot from across the city, with setbacks and a blinking antenna |
+| 📏 A huge file | 🗼 A skyscraper you can spot from across the city. The tallest ones get setbacks and a blinking antenna |
 
 And the city is alive: cars drive along the streets between the neighborhoods, the windows glow, the skyline reflects on the wet ground, and stars shine above it.
 
 You don't need an account or any install. Open the link, type the name of a project, and watch it rise from the ground.
 
 <div align="center">
-<img src="docs/demo.gif" alt="Animation: the city builds itself, then the camera flies to a selected building" width="100%">
-<br><sub>The city builds itself from the center outwards, then the camera flies to a file.</sub>
+<img src="docs/demo.gif" alt="Animation: the camera dives from the sky while the React city builds itself, then Miniature mode turns it into a scale model" width="100%">
+<br><sub>The camera dives in while the city builds itself from the center outwards, then Miniature mode turns it into a scale model.</sub>
 </div>
 
 ## Try it in 10 seconds
@@ -62,7 +62,7 @@ You don't need an account or any install. Open the link, type the name of a proj
 | 🌃 **Living city** | Traffic on the streets, blinking aviation lights, a reflection on the wet ground, stars and a moon. |
 | 🎬 **Cinematic intro** | Each city opens with the camera diving from the sky while the buildings rise. |
 | 📸 **Screenshot** | Save the current view as a PNG image. |
-| 🎬 **Record clip** | Film an 8-second aerial orbit of the city as a video, ready to post. |
+| 🎬 **Record clip** | Film an 8-second aerial orbit of the city as a video (WebM, or MP4 where WebM is not available), ready to post. |
 | 🔗 **Share link** | The address contains the project (`?repo=owner/name`). Send it and others see the same city. |
 | 📴 **Works offline** | If GitHub is unreachable, the React city still loads from a saved snapshot. |
 
@@ -86,7 +86,7 @@ It looks like this: [![View as a city](https://img.shields.io/badge/view%20as-a%
 ## Privacy and safety
 
 - **Nothing is uploaded and nothing is tracked.** There is no server, no analytics and no cookie.
-- Your browser only talks to **api.github.com** (to read the public list of files) and **fonts.googleapis.com** (for the fonts). The 3D engine, Three.js, ships inside this repository.
+- Your browser only talks to **api.github.com** (to read the public list of files) and Google Fonts (**fonts.googleapis.com** and **fonts.gstatic.com**, for the typefaces). The 3D engine, Three.js, ships inside this repository.
 - **Optional token:** GitHub allows 60 requests per hour without an account, about 30 cities. If you hit that limit, you can paste a personal access token. It stays in the current browser tab (`sessionStorage`), is sent only to `api.github.com`, and disappears when you close the tab.
 - File names and descriptions coming from GitHub are always displayed as text, never run as code.
 
@@ -98,9 +98,9 @@ It looks like this: [![View as a city](https://img.shields.io/badge/view%20as-a%
 
 **Two API calls per city.** `GET /repos/{owner}/{repo}` returns the default branch. `GET /git/trees/{branch}?recursive=1` then returns every file path and size in one response.
 
-**Squarified treemap.** The folder tree is laid out with the squarified treemap algorithm (Bruls, Huizing & van Wijk, 2000), which keeps tiles close to square so files become buildings, not slivers. A footprint follows the square root of the file size, so a single 20 MB asset cannot swallow the city. Height follows the cube root of the size.
+**Squarified treemap.** The folder tree is laid out with the squarified treemap algorithm (Bruls, Huizing & van Wijk, 2000), which keeps tiles close to square so files become buildings, not slivers. A footprint follows the square root of the file size, so a single 20 MB asset cannot swallow the city. Height follows the cube root of the size. A footprint is never wider than about its height, so a repository with three files becomes three towers on a plaza rather than three flat slabs.
 
-**One draw call for 70,000 buildings.** Every building part is an instance of a single `THREE.InstancedMesh`. Position, size, color, rise delay and ground level are per-instance data. The tallest buildings are split into three setbacks and an antenna; the picker maps every part back to its file. On a desktop GPU the Linux kernel (76,000 parts) renders at the display's refresh rate.
+**One draw call for 67,000 buildings.** Every building part is an instance of a single `THREE.InstancedMesh`. Position, size, color, rise delay and ground level are per-instance data. The tallest buildings (about the top 6%) are split into three stacked tiers, and the very tallest also get an antenna; the picker maps every part back to its file. On a desktop GPU the Linux kernel (76,000 parts) renders at the display's refresh rate.
 
 **Shaders do the rest.** The building material is a `MeshStandardMaterial` patched with `onBeforeCompile`:
 
@@ -111,17 +111,17 @@ It looks like this: [![View as a city](https://img.shields.io/badge/view%20as-a%
 **A living night scene.**
 
 - **Reflection:** the same instanced city is drawn a second time, flipped (`scale.y = -1`), under a semi-transparent ground, fading with depth. It shares every GPU buffer with the real city.
-- **Traffic:** about 2,000 cars, each a head point and two trail points, drive around the street that rings every district. Their positions are computed in the vertex shader from time, so the CPU does nothing per frame.
-- **Sky:** twinkling stars, a moon sprite, and blinking aviation lights on the antennas, all fogged like the buildings.
+- **Traffic:** about 2,000 cars, each a head point and two trail points, drive around the street that rings each district of the first three folder levels. Their positions are computed in the vertex shader from time, so the CPU does nothing per frame.
+- **Sky:** twinkling stars, a moon sprite, and blinking aviation lights on the antennas. The aviation lights fade into the fog exactly like the buildings, so distant ones never float alone.
 - **Post-processing:** a 4× multisampled render target keeps edges smooth through the effects chain, then bloom, an optional two-pass tilt-shift blur (Miniature), and a grade with vignette and cool shadows.
 
-Repositories with more than 45,000 files skip the reflection and use fewer cars, so they stay smooth.
+Cities with more than 45,000 buildings skip the reflection and use fewer cars (Linux has 465 instead of about 2,000), so they stay smooth.
 
 ### Run it locally
 
 **Prerequisites**
 
-- A browser with WebGL 2 (any recent Chrome, Edge, Firefox or Safari)
+- A browser with WebGL 2. Repopolis is developed and tested in Chrome; recent Edge, Firefox and Safari support WebGL 2 as well
 - [Node.js](https://nodejs.org/) **20 or newer**, only for the local server and the tests
 
 There is no build step and no npm dependency. Three.js 0.160.0 is vendored in `vendor/three/` (MIT license included). There is no `.env` file; if you ever add one, never commit it (it is already in `.gitignore`).
@@ -202,7 +202,7 @@ repopolis/
 | "GitHub's limit of 60 requests per hour is reached" | Wait for the reset time shown, or add a personal access token in the side panel |
 | "… was not found" | Check the spelling. Private repositories need a token |
 | Black screen, no city | WebGL is disabled. Turn on hardware acceleration in your browser settings |
-| **Record clip** says the browser cannot record | Safari cannot record a WebGL canvas. Use Chrome, Edge or Firefox |
+| **Record clip** says the browser cannot record | The browser cannot record a canvas as WebM or MP4. Chrome, Edge and Firefox save WebM; browsers that only record MP4 save an .mp4 file |
 
 ### Contributing
 

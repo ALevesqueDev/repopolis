@@ -255,6 +255,17 @@ export class City {
     const reference = Math.max(1, sizes[Math.floor(sizes.length * 0.995)] || 1);
     this.heights = layout.buildings.map((b) => 1.2 + MAX_HEIGHT * Math.min(1.35, Math.cbrt(b.node.size / reference)));
 
+    // Tiny repositories get huge tiles. Cap each footprint to about its height, so a 3-file
+    // repository becomes three towers on a plaza instead of three flat slabs.
+    let capped = 0;
+    layout.buildings.forEach((b, i) => {
+      const cap = Math.max(2, this.heights[i] * 1.1);
+      if (b.w > cap || b.d > cap) capped += 1;
+      b.w = Math.min(b.w, cap);
+      b.d = Math.min(b.d, cap);
+    });
+    this.cappedFootprints = capped;
+
     // Window size follows the typical building width: about 5 window columns on a median facade.
     const widths = layout.buildings.map((b) => Math.min(b.w, b.d)).sort((a, b) => a - b);
     const cell = Math.min(6, Math.max(0.5, (widths[Math.floor(widths.length / 2)] || 4) / 5));
@@ -674,7 +685,8 @@ export class City {
       const onScreen = projected.z < 1 && Math.abs(projected.x) < 1.1 && Math.abs(projected.y) < 1.1;
       // Hide a label that would cover a bigger folder's label.
       const crowded = placed.some((p) => Math.abs(p.x - x) < 110 && Math.abs(p.y - y) < 40);
-      const visible = onScreen && !crowded && this.uniforms.uTime.value > 1.2;
+      // Labels wait until the camera has landed: during a flight they would slide over an empty scene.
+      const visible = onScreen && !crowded && !this.flight && this.uniforms.uTime.value > 1.2;
       if (visible) placed.push({ x, y });
       label.el.style.opacity = visible ? '1' : '0';
       label.el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
