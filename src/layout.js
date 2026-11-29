@@ -97,6 +97,16 @@ export function fileWeight(size) {
 }
 
 /**
+ * Margin inside a folder's tile. It forms the street around the district, so the renderer
+ * uses the same formula to drive traffic along it.
+ * @param {number} w - tile width
+ * @param {number} d - tile depth
+ */
+export function districtPadding(w, d) {
+  return Math.min(2.2, Math.min(w, d) * 0.05);
+}
+
+/**
  * Lay out a whole tree as districts (folders) and buildings (files).
  * @param {import('./tree.js').TreeNode} root
  * @param {number} citySize - width and depth of the city in world units
@@ -140,7 +150,7 @@ export function layoutCity(root, citySize) {
       districts.push({ node, x: rect.x + rect.w / 2 - half, z: rect.y + rect.h / 2 - half, w: rect.w, d: rect.h, depth: node.depth });
     }
     // Folders get a margin so nested districts read as terraces.
-    const pad = node.depth === 0 ? 0 : Math.min(2.2, Math.min(rect.w, rect.h) * 0.05);
+    const pad = node.depth === 0 ? 0 : districtPadding(rect.w, rect.h);
     const inner = { x: rect.x + pad, y: rect.y + pad, w: rect.w - pad * 2, h: rect.h - pad * 2 };
     if (inner.w <= 0.05 || inner.h <= 0.05) { hidden += node.fileCount; return; }
     const children = node.children.filter((c) => weights.get(c) > 0);
