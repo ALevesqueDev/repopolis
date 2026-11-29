@@ -6,9 +6,9 @@
 
 Folders become districts. Files become skyscrapers. Every lit window is real code.
 
-**[▶ Open Repopolis](https://pitaaupoulet.github.io/repopolis/)** &nbsp;·&nbsp; [React](https://pitaaupoulet.github.io/repopolis/?repo=facebook/react) &nbsp;·&nbsp; [VS Code](https://pitaaupoulet.github.io/repopolis/?repo=microsoft/vscode) &nbsp;·&nbsp; [Linux: 67,000 buildings](https://pitaaupoulet.github.io/repopolis/?repo=torvalds/linux)
+**[▶ Open Repopolis](https://alevesquedev.github.io/repopolis/)** &nbsp;·&nbsp; [React](https://alevesquedev.github.io/repopolis/?repo=facebook/react) &nbsp;·&nbsp; [VS Code](https://alevesquedev.github.io/repopolis/?repo=microsoft/vscode) &nbsp;·&nbsp; [Linux: 67,000 buildings](https://alevesquedev.github.io/repopolis/?repo=torvalds/linux)
 
-[![CI](https://github.com/PitaAuPoulet/repopolis/actions/workflows/ci.yml/badge.svg)](https://github.com/PitaAuPoulet/repopolis/actions/workflows/ci.yml)
+[![CI](https://github.com/ALevesqueDev/repopolis/actions/workflows/ci.yml/badge.svg)](https://github.com/ALevesqueDev/repopolis/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-ffc46b?labelColor=05070f)](LICENSE)
 ![No install](https://img.shields.io/badge/install-none-ffc46b?labelColor=05070f)
 ![Runs in the browser](https://img.shields.io/badge/runs%20in-your%20browser-ffc46b?labelColor=05070f)
@@ -43,7 +43,7 @@ You don't need an account or any install. Open the link, type the name of a proj
 
 ## Try it in 10 seconds
 
-1. Open **[pitaaupoulet.github.io/repopolis](https://pitaaupoulet.github.io/repopolis/)**.
+1. Open **[alevesquedev.github.io/repopolis](https://alevesquedev.github.io/repopolis/)**.
 2. Type a project name such as `facebook/react`, or paste any GitHub link, and press **Build city**.
 3. **Drag** to turn around the city, **scroll** to zoom, **right-drag** to move sideways.
 4. **Click a building** to fly to it and see which file it is. One more click opens that file on GitHub.
@@ -73,10 +73,10 @@ You don't need an account or any install. Open the link, type the name of a proj
 Add this badge to your own README so visitors can fly through your code. Replace `OWNER/REPO` with your repository:
 
 ```markdown
-[![View as a city](https://img.shields.io/badge/view%20as-a%20city-ffc46b?labelColor=05070f)](https://pitaaupoulet.github.io/repopolis/?repo=OWNER/REPO)
+[![View as a city](https://img.shields.io/badge/view%20as-a%20city-ffc46b?labelColor=05070f)](https://alevesquedev.github.io/repopolis/?repo=OWNER/REPO)
 ```
 
-It looks like this: [![View as a city](https://img.shields.io/badge/view%20as-a%20city-ffc46b?labelColor=05070f)](https://pitaaupoulet.github.io/repopolis/?repo=PitaAuPoulet/repopolis)
+It looks like this: [![View as a city](https://img.shields.io/badge/view%20as-a%20city-ffc46b?labelColor=05070f)](https://alevesquedev.github.io/repopolis/?repo=ALevesqueDev/repopolis)
 
 ## Privacy and safety
 
@@ -113,7 +113,7 @@ It looks like this: [![View as a city](https://img.shields.io/badge/view%20as-a%
 There is no build step and no npm dependency. Three.js 0.160.0 is vendored in `vendor/three/` (MIT license included). There is no `.env` file; if you ever add one, never commit it (it is already in `.gitignore`).
 
 ```bash
-git clone https://github.com/PitaAuPoulet/repopolis.git
+git clone https://github.com/ALevesqueDev/repopolis.git
 cd repopolis
 npm start
 ```
