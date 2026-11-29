@@ -285,18 +285,21 @@ $('shot').addEventListener('click', () => {
 });
 
 /**
- * Film an 8-second orbit of the city and download it as a WebM video.
+ * Film an 8-second orbit of the city and download it as a video.
  * canvas.captureStream() turns the WebGL canvas into a live video track; MediaRecorder encodes it.
+ * WebM is preferred (Chrome, Edge, Firefox); MP4 is the fallback for browsers that only record MP4.
  */
 const CLIP_SECONDS = 8;
+const CLIP_FORMATS = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'];
 $('rec').addEventListener('click', () => {
   const canvas = city.renderer.domElement;
-  const mimeType = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm']
-    .find((type) => window.MediaRecorder?.isTypeSupported(type));
+  const mimeType = CLIP_FORMATS.find((type) => window.MediaRecorder?.isTypeSupported(type));
   if (!canvas.captureStream || !mimeType) {
     toast('This browser cannot record the canvas. Try Chrome, Edge or Firefox.');
     return;
   }
+  const container = mimeType.split(';')[0]; // "video/webm" or "video/mp4"
+  const extension = container === 'video/mp4' ? 'mp4' : 'webm';
   const button = $('rec');
   button.disabled = true;
   city.select(-1);
@@ -311,8 +314,8 @@ $('rec').addEventListener('click', () => {
       stream.getTracks().forEach((track) => track.stop());
       city.controls.autoRotateSpeed = 0.35;
       const link = document.createElement('a');
-      link.href = URL.createObjectURL(new Blob(chunks, { type: 'video/webm' }));
-      link.download = `repopolis-${current?.owner || 'city'}-${current?.repo || ''}.webm`;
+      link.href = URL.createObjectURL(new Blob(chunks, { type: container }));
+      link.download = `repopolis-${current?.owner || 'city'}-${current?.repo || ''}.${extension}`;
       link.click();
       setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
       button.disabled = false;
