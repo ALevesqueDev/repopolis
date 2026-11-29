@@ -208,6 +208,17 @@ repopolis/
 
 Ideas and pull requests are welcome: commit history as a time-lapse, lines of code as height, GitLab support. Please run `npm test` before opening a pull request and keep the project build-free.
 
+## More tools
+
+Free and open source, like this one.
+
+| Tool | What it does |
+| --- | --- |
+| [**rewind**](https://github.com/ALevesqueDev/rewind) | Watch any file in your git history write itself, then export it as a GIF |
+| [**codemetro**](https://github.com/ALevesqueDev/codemetro) | Your codebase as a metro map, interactive or as an SVG poster |
+| [**codegraveyard**](https://github.com/ALevesqueDev/codegraveyard) | Find the dead code in your JS/TS project and visit it in a graveyard |
+| [**Unlocate**](https://github.com/ALevesqueDev/unlocate) | See what your photos reveal (GPS location, date, device), then remove it |
+
 ---
 
 <div align="center">
