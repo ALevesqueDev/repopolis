@@ -12,9 +12,9 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/PitaAuPoulet/repopolis.git"
+    "url": "https://github.com/ALevesqueDev/repopolis.git"
   },
-  "homepage": "https://pitaaupoulet.github.io/repopolis/",
+  "homepage": "https://alevesquedev.github.io/repopolis/",
   "keywords": ["github", "visualization", "3d", "threejs", "code-city", "treemap", "repository"],
   "author": "André Levesque",
   "license": "MIT"
