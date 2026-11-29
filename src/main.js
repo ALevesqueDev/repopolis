@@ -53,8 +53,14 @@ async function loadRepo(input) {
     const isDefault = `${owner}/${repo}`.toLowerCase() === SNAPSHOT.key;
     if (isDefault && (error.rateLimited || error.status === 0)) {
       // The showcase repository always works, even offline or rate-limited.
-      data = await (await fetch(SNAPSHOT.url)).json();
-      notice = `Showing a saved snapshot (${data.snapshot}). ${error.message}`;
+      try {
+        data = await (await fetch(SNAPSHOT.url)).json();
+        notice = `Showing a saved snapshot (${data.snapshot}). ${error.message}`;
+      } catch (snapshotError) {
+        hideLoader();
+        showError(`${error.message} The offline snapshot could not be loaded either (${snapshotError.message}).`, error.rateLimited);
+        return;
+      }
     } else {
       hideLoader();
       showError(error.message, error.rateLimited);
@@ -98,7 +104,7 @@ function readToken() {
 
 function renderRepoCard(data, built, hidden, notice) {
   const repoUrl = `https://github.com/${data.owner}/${data.repo}`;
-  $('repoName').innerHTML = `<a href="${repoUrl}" target="_blank" rel="noopener">${esc(data.owner)}/<b>${esc(data.repo)}</b></a>`;
+  $('repoName').innerHTML = `<a href="${esc(repoUrl)}" target="_blank" rel="noopener">${esc(data.owner)}/<b>${esc(data.repo)}</b></a>`;
   $('repoDescription').textContent = data.description || 'No description.';
   $('repoStats').innerHTML = [
     ['★', compact(data.stars), 'stars'],
