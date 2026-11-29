@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Repopolis</title>
+  <meta name="claude:viewport-fit-sides" content="cover">
+  <meta name="description" content="Fly through any GitHub repository as a 3D city at night. Folders become districts, files become skyscrapers.">
+  <meta property="og:title" content="Repopolis">
+  <meta property="og:description" content="Fly through any GitHub repository as a 3D city at night.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#05070f">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2305070f'/%3E%3Crect x='5' y='14' width='6' height='13' fill='%233178c6'/%3E%3Crect x='13' y='6' width='6' height='21' fill='%23ffc46b'/%3E%3Crect x='21' y='11' width='6' height='16' fill='%23f1e05a'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="src/styles.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="stage" class="stage" aria-label="3D city of the repository. Drag to orbit, scroll to zoom, click a building to inspect a file."></div>
+
+  <header class="hud hud-top">
+    <a class="brand" href="./" aria-label="Repopolis home">
+      <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect x="3" y="14" width="7" height="15" rx="1" fill="#3178c6"/><rect x="12.5" y="4" width="7" height="25" rx="1" fill="#ffc46b"/><rect x="22" y="10" width="7" height="19" rx="1" fill="#f1e05a"/></svg>
+      <span>Repopolis</span>
+    </a>
+    <form id="repoForm" class="repo-form" autocomplete="off">
+      <label class="sr-only" for="repoInput">GitHub repository</label>
+      <input id="repoInput" type="text" placeholder="owner/repo or a GitHub URL" spellcheck="false">
+      <button type="submit">Build city</button>
+    </form>
+    <div id="examples" class="examples" aria-label="Example repositories">
+      <button type="button" data-repo="facebook/react">react</button>
+      <button type="button" data-repo="microsoft/vscode">vscode</button>
+      <button type="button" data-repo="torvalds/linux">linux</button>
+      <button type="button" data-repo="vuejs/core">vue</button>
+      <button type="button" data-repo="denoland/deno">deno</button>
+    </div>
+    <nav class="toolbar" aria-label="View">
+      <button id="tour" type="button" aria-pressed="true">Pause tour</button>
+      <button id="home" type="button">Overview</button>
+      <button id="shot" type="button">Screenshot</button>
+      <button id="rec" type="button">Record clip</button>
+      <button id="share" type="button">Copy link</button>
+      <a class="star" href="https://github.com/PitaAuPoulet/repopolis" target="_blank" rel="noopener">★ Star</a>
+    </nav>
+  </header>
+
+  <aside class="hud panel hud-left" aria-label="Repository">
+    <h1 id="repoName" class="repo-name">Loading…</h1>
+    <p id="repoDescription" class="repo-desc"></p>
+    <div id="repoStats" class="stats"></div>
+    <div id="repoNotes" class="notes"></div>
+    <div class="search">
+      <label class="sr-only" for="search">Search files</label>
+      <input id="search" type="search" placeholder="Search files: test, .css, hooks…" spellcheck="false">
+      <kbd>/</kbd>
+      <span id="searchCount" class="search-count" aria-live="polite"></span>
+    </div>
+    <details id="tokenBox" class="token">
+      <summary>Hit GitHub's rate limit?</summary>
+      <form id="tokenForm">
+        <label for="token">Personal access token (no scopes needed)</label>
+        <div class="token-row"><input id="token" type="password" autocomplete="off" spellcheck="false"><button type="submit">Save</button></div>
+        <p>Stored in this tab only (sessionStorage) and sent only to api.github.com. It raises the limit from 60 to 5,000 requests per hour.</p>
+      </form>
+    </details>
+    <p class="branch">Branch <code id="repoBranch">main</code></p>
+  </aside>
+
+  <aside class="hud panel hud-right" aria-label="Languages and largest files">
+    <h2>Languages</h2>
+    <div id="langBar" class="lang-bar"></div>
+    <ul id="langList" class="rows"></ul>
+    <h2>Tallest buildings</h2>
+    <ul id="largest" class="rows"></ul>
+  </aside>
+
+  <section id="selection" class="hud panel selection" hidden aria-live="polite">
+    <button id="selClose" class="close" type="button" aria-label="Close file details">×</button>
+    <h2 id="selName"></h2>
+    <p id="selPath" class="path"></p>
+    <div id="selMeta" class="sel-meta"></div>
+    <div class="sel-actions">
+      <a id="selOpen" class="primary" href="#" target="_blank" rel="noopener">Open on GitHub</a>
+      <button id="selCopy" type="button">Copy path</button>
+    </div>
+  </section>
+
+  <p class="hud hint">Drag to orbit · Right-drag to pan · Scroll to zoom · Click a building</p>
+
+  <div id="tooltip" class="tooltip" hidden></div>
+  <div id="toast" class="toast" hidden role="status"></div>
+
+  <div id="error" class="hud panel error" hidden role="alert">
+    <p id="errorText"></p>
+    <button id="errorClose" type="button" aria-label="Dismiss">×</button>
+  </div>
+
+  <div id="loader" class="loader" role="status">
+    <div class="skyline" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <p id="loaderText">Fetching the file tree…</p>
+  </div>
+
+  <noscript><p class="noscript">Repopolis needs JavaScript and WebGL to draw the city.</p></noscript>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
