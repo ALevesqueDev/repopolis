@@ -13,7 +13,7 @@ Folders become districts. Files become skyscrapers. Every lit window is real cod
 ![No install](https://img.shields.io/badge/install-none-ffc46b?labelColor=05070f)
 ![Runs in the browser](https://img.shields.io/badge/runs%20in-your%20browser-ffc46b?labelColor=05070f)
 
-<img src="docs/react.jpg" alt="The React repository shown as a 3D night city: yellow JavaScript towers, blue TypeScript blocks, labeled districts" width="100%">
+<img src="docs/react.jpg" alt="The React repository as a 3D night city in miniature mode: stepped skyscrapers with antennas, thousands of lit windows, yellow JavaScript and blue TypeScript districts" width="100%">
 
 </div>
 
@@ -32,7 +32,9 @@ A big repository can hold tens of thousands of files. Scrolling through a list o
 | 📁 A folder | 🏙️ A neighborhood. Folders inside folders become raised terraces |
 | 📄 A file | 🏢 A building. The bigger the file, the bigger the building |
 | 🎨 The programming language | 🌈 The building's color (yellow for JavaScript, blue for TypeScript, …) |
-| 📏 A huge file | 🗼 A skyscraper you can spot from across the city |
+| 📏 A huge file | 🗼 A skyscraper you can spot from across the city, with setbacks and a blinking antenna |
+
+And the city is alive: cars drive along the streets between the neighborhoods, the windows glow, the skyline reflects on the wet ground, and stars shine above it.
 
 You don't need an account or any install. Open the link, type the name of a project, and watch it rise from the ground.
 
@@ -56,6 +58,9 @@ You don't need an account or any install. Open the link, type the name of a proj
 | 🎨 **Language filter** | Click a language to light up only its buildings. Combine it with search. |
 | 🗼 **Tallest buildings** | The biggest files of the project, one click away. |
 | 🔦 **Light beam** | The selected building gets a beam of light so you never lose it. |
+| 🔭 **Miniature mode** | A tilt-shift blur turns the city into what looks like a scale model. Perfect for screenshots. |
+| 🌃 **Living city** | Traffic on the streets, blinking aviation lights, a reflection on the wet ground, stars and a moon. |
+| 🎬 **Cinematic intro** | Each city opens with the camera diving from the sky while the buildings rise. |
 | 📸 **Screenshot** | Save the current view as a PNG image. |
 | 🎬 **Record clip** | Film an 8-second aerial orbit of the city as a video, ready to post. |
 | 🔗 **Share link** | The address contains the project (`?repo=owner/name`). Send it and others see the same city. |
@@ -63,8 +68,8 @@ You don't need an account or any install. Open the link, type the name of a proj
 
 <table>
 <tr>
+<td width="50%"><img src="docs/skyline.jpg" alt="Street-level view of the VS Code repository: towers covered in lit windows above glowing terraces"><br><sub><b>VS Code</b> from the street: 21,889 files, 2,000 cars.</sub></td>
 <td width="50%"><img src="docs/linux.jpg" alt="The Linux kernel as a city of 67,000 buildings"><br><sub><b>Linux kernel</b>: 67,355 files, 4,119 folders, one city.</sub></td>
-<td width="50%"><img src="docs/closeup.jpg" alt="Close-up of the Vue repository with lit windows and a selected building"><br><sub><b>Vue</b> up close: every window, every street, one selected file.</sub></td>
 </tr>
 </table>
 
@@ -95,13 +100,22 @@ It looks like this: [![View as a city](https://img.shields.io/badge/view%20as-a%
 
 **Squarified treemap.** The folder tree is laid out with the squarified treemap algorithm (Bruls, Huizing & van Wijk, 2000), which keeps tiles close to square so files become buildings, not slivers. A footprint follows the square root of the file size, so a single 20 MB asset cannot swallow the city. Height follows the cube root of the size.
 
-**One draw call for 70,000 buildings.** Every building is an instance of a single `THREE.InstancedMesh`. Position, size and color are per-instance data. On a desktop GPU the Linux kernel (67,355 buildings) renders at the display's refresh rate.
+**One draw call for 70,000 buildings.** Every building part is an instance of a single `THREE.InstancedMesh`. Position, size, color, rise delay and ground level are per-instance data. The tallest buildings are split into three setbacks and an antenna; the picker maps every part back to its file. On a desktop GPU the Linux kernel (76,000 parts) renders at the display's refresh rate.
 
 **Shaders do the rest.** The building material is a `MeshStandardMaterial` patched with `onBeforeCompile`:
 
-- the **vertex shader** grows each building out of the ground, with a delay that increases with distance from the center;
-- the **fragment shader** draws a window grid on every facade and lights a random subset with a hash function. Window size follows the median building width, so a 700-file project and a 70,000-file project both look like cities;
-- rooftops glow in the language color, and an `UnrealBloomPass` adds the night-time haze.
+- the **vertex shader** grows each building out of its terrace, all setbacks together, with a delay that increases with distance from the center;
+- the **fragment shader** draws an anti-aliased window grid (`fwidth`) and lights a random subset with a hash function. When a window becomes smaller than a pixel it melts into its average brightness instead of flickering. Window size follows the median building width;
+- facades get a contact shadow at street level and a vertical gradient, rooftops glow in the language color.
+
+**A living night scene.**
+
+- **Reflection:** the same instanced city is drawn a second time, flipped (`scale.y = -1`), under a semi-transparent ground, fading with depth. It shares every GPU buffer with the real city.
+- **Traffic:** about 2,000 cars, each a head point and two trail points, drive around the street that rings every district. Their positions are computed in the vertex shader from time, so the CPU does nothing per frame.
+- **Sky:** twinkling stars, a moon sprite, and blinking aviation lights on the antennas, all fogged like the buildings.
+- **Post-processing:** a 4× multisampled render target keeps edges smooth through the effects chain, then bloom, an optional two-pass tilt-shift blur (Miniature), and a grade with vignette and cool shadows.
+
+Repositories with more than 45,000 files skip the reflection and use fewer cars, so they stay smooth.
 
 ### Run it locally
 
@@ -124,7 +138,7 @@ Expected output:
 Repopolis running at http://localhost:5173
 ```
 
-Open http://localhost:5173 and add `?repo=owner/name` to open a specific repository. The dev server only listens on `127.0.0.1`.
+Open http://localhost:5173 and add `?repo=owner/name` to open a specific repository. Add `&debug` to expose the scene as `window.repopolis` in the browser console. The dev server only listens on `127.0.0.1`.
 
 ### Tests
 
@@ -135,16 +149,16 @@ npm test
 Expected output (end of the report):
 
 ```
-ℹ tests 27
+ℹ tests 29
 ℹ suites 0
-ℹ pass 27
+ℹ pass 29
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
 ```
 
-The suites use Node's built-in `node:test` runner and cover the treemap geometry (areas, bounds, no overlaps), the tree builder, the GitHub client with a fake `fetch` (rate limit, 404, empty repository, network failure), input parsing (including path-traversal attempts like `owner/..`) and language colors.
+The suites use Node's built-in `node:test` runner and cover the treemap geometry (areas, bounds, no overlaps, no building on a street), the tree builder, the GitHub client with a fake `fetch` (rate limit, 404, empty repository, network failure), input parsing (including path-traversal attempts like `owner/..`) and language colors.
 
 ### Deploy
 
@@ -157,7 +171,8 @@ repopolis/
 ├── index.html           # HUD layout and the import map
 ├── src/
 │   ├── main.js          # Loads a repository; panels, search, share, screenshot, video
-│   ├── city.js          # Three.js scene: instancing, shaders, bloom, picking, camera flights
+│   ├── city.js          # Three.js scene: instancing, shaders, reflection, picking, camera flights
+│   ├── effects.js       # Post-processing shaders, stars, moon, traffic, antenna lights
 │   ├── layout.js        # Squarified treemap → districts and buildings
 │   ├── tree.js          # Flat paths → folder tree with totals, languages, largest files
 │   ├── github.js        # GitHub API client with readable errors

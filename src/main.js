@@ -22,6 +22,8 @@ const city = new City($('stage'), {
   onHover: showTooltip,
   onSelect: showSelection,
 });
+// Add ?debug to the URL to drive the scene from the browser console (window.repopolis).
+if (new URLSearchParams(location.search).has('debug')) window.repopolis = city;
 
 /* ------------------------------------------------------------ loading */
 
@@ -78,6 +80,7 @@ async function loadRepo(input) {
   languages = languageBreakdown(built.root);
   activeLanguage = null;
   city.build(layout);
+  showTooltip(null); // the previous city's hover tooltip must not survive the switch
 
   renderRepoCard(data, built, layout.hidden, notice);
   renderLanguages();
@@ -266,6 +269,12 @@ $('tour').addEventListener('click', () => {
 city.controls.addEventListener('start', () => setTourButton(false));
 
 $('home').addEventListener('click', () => { city.select(-1); city.flyHome(); });
+
+$('mini').addEventListener('click', () => {
+  const on = $('mini').getAttribute('aria-pressed') !== 'true';
+  city.setMiniature(on);
+  $('mini').setAttribute('aria-pressed', String(on));
+});
 
 $('shot').addEventListener('click', () => {
   const link = document.createElement('a');
